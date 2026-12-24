@@ -12,7 +12,7 @@ KVKK, tüketici, e-ticaret, telif ve internet mevzuatı için<br>yapay zeka asis
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-PR%20Bot-1D4ED8?logo=github)](https://github.com/marketplace/actions/tr-app-hukuk-pr-bot)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-1D4ED8)](LICENSE)
 
-[Web sitesi](https://atacanymc.github.io/tr-app-hukuk/) | [Kurulum](docs/kurulum.md) | [Komut satırı](docs/cli.md) | [GitHub Action](docs/github-action.md)
+[Web sitesi](https://atacanymc.com.tr/tr-app-hukuk/) | [Kurulum](docs/kurulum.md) | [Komut satırı](docs/cli.md) | [GitHub Action](docs/github-action.md)
 
 </div>
 
