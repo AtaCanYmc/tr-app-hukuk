@@ -169,6 +169,11 @@ if (isJson || isCheck) {
     '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.html'
   ]);
 
+  // Bulgular PR yorumuna ve LLM'e gittiği için JWT ve uzun anahtar değerleri maskelenir.
+  const maskSecrets = (text) => text
+    .replace(/eyJ[\w.-]+/g, '***')
+    .replace(/[\w-]{20,}/g, (token) => (/[a-z]/.test(token) && /\d/.test(token) ? '***' : token));
+
   const scanFiles = (dir) => {
     const results = [];
     try {
@@ -211,7 +216,7 @@ if (isJson || isCheck) {
               law: rule.law,
               file: relPath,
               line: index + 1,
-              matched_pattern: line.trim().slice(0, 120),
+              matched_pattern: maskSecrets(line.trim()).slice(0, 120),
               risk: rule.risk,
               penalty_limit_2026: rule.penalty_limit_2026,
               precedent_decision: rule.precedent_decision,

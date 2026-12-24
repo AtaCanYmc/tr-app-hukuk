@@ -153,7 +153,26 @@ try {
     assert.ok(botOutput.includes('tr-app-hukuk Yasal Uyumluluk Raporu'), 'PR Bot must generate table report');
     assert.ok(botOutput.includes('Yapay Zeka Hukuk Mütalaası'), 'PR Bot must include LLM analysis when available');
 
-    // 11.3: FAIL_ON_RISK=true iken yüksek riskte exit 1 fırlatması
+    // 11.3: Koda gömülü anahtarlar rapora ve LLM'e giden bulgulara açık yazılmamalı
+    // Sahte değerler parçalı kurulur; depo gizli anahtar taramalarına takılmaz.
+    const fakeJwt = ['eyJhbGciOiJIUzI1NiJ9', 'eyJyb2xlIjoidGVzdCJ9', 'c2FodGUtaW16YQ'].join('.');
+    const fakeApiKey = ['re', 'a1b2c3d4e5f6g7h8i9j0k1l2'].join('_');
+    fs.writeFileSync(riskyFile, [
+      `const service_role = "${fakeJwt}";`,
+      `client.sendMail({ key: "${fakeApiKey}" });`,
+      'const key = process.env.NEXT_PUBLIC_V2_SERVICE_ROLE_KEY;'
+    ].join('\n'));
+    const leakEnv = { ...process.env, FAIL_ON_RISK: 'false', ENABLE_PR_COMMENT: 'false' };
+    for (const [script, ...flags] of [[botPath], [cliPath, '--json']]) {
+      const output = execFileSync('node', [script, ...flags], { cwd: botTestDir, encoding: 'utf8', env: leakEnv });
+      for (const secret of [...fakeJwt.split('.'), fakeApiKey]) {
+        assert.ok(!output.includes(secret), `${path.basename(script)} must not print secrets`);
+      }
+      assert.ok(output.includes('***'), 'Masked value must be visible as ***');
+      assert.ok(output.includes('NEXT_PUBLIC_V2_SERVICE_ROLE_KEY'), 'Env variable names must stay readable');
+    }
+
+    // 11.4: FAIL_ON_RISK=true iken yüksek riskte exit 1 fırlatması
     assert.throws(
       () => execFileSync('node', [botPath], {
         cwd: botTestDir,
