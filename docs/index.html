@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tr-app-hukuk: Türkiye mevzuatı için kod denetimi</title>
+<meta name="description" content="Web ve mobil uygulama kodunu KVKK, tüketici, e-ticaret, telif ve internet mevzuatına göre inceleyen açık kaynaklı asistan yeteneği, komut satırı aracı ve GitHub Action.">
+<link rel="canonical" href="https://atacanymc.github.io/tr-app-hukuk/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://atacanymc.github.io/tr-app-hukuk/">
+<meta property="og:title" content="tr-app-hukuk">
+<meta property="og:description" content="Kodunuzdaki hukuki riski, dosya ve satır numarasıyla gösterir.">
+<meta property="og:image" content="https://atacanymc.github.io/tr-app-hukuk/assets/ornek-denetim.png">
+<meta property="og:image:alt" content="İşaretlenmiş kod satırları ve yanlarında ilgili KVKK maddeleri">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1A3FB0">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<style>
+:root {
+  --blue: #1a3fb0;
+  --blue-deep: #122b7a;
+  --ink: #14204a;
+  --muted: #4d5a85;
+  --mist: #e8edfb;
+  --line: #c5cfee;
+  --marker: #ffe45c;
+  --high: #a8201a;
+  --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; color-scheme: light; }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 var(--sans); }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; box-shadow: 0 0 0 6px var(--ink); }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.4rem); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+h3 { font-size: 1.2rem; line-height: 1.3; }
+code, pre { font-family: var(--mono); font-size: .9em; }
+.wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+.skip { position: absolute; left: 1rem; top: -5rem; background: #fff; padding: .6rem 1rem; z-index: 2; }
+.skip:focus { top: 1rem; }
+
+.top { background: var(--blue); color: #fff; padding-bottom: 13rem; }
+.top a { color: #fff; }
+.nav { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; align-items: center; padding-block: 1.25rem; }
+.nav a { text-decoration: none; padding-block: .35rem; }
+.nav a:hover { text-decoration: underline; }
+.brand { display: flex; gap: .65rem; align-items: center; font-weight: 700; margin-right: auto; }
+.brand img { width: 2rem; height: 2rem; border-radius: .55rem; outline: 1px solid #ffffff59; }
+.hero { padding-block: clamp(2.5rem, 6vw, 5rem) 3.5rem; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem 3.5rem; align-items: end; }
+h1 { font-size: clamp(2.3rem, 1.2rem + 4.4vw, 4.4rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 700; text-wrap: balance; }
+.hero p { font-size: 1.15rem; line-height: 1.55; max-width: 34rem; }
+
+.cmd { display: flex; align-items: stretch; border-radius: .5rem; background: var(--blue-deep); color: #fff; max-width: 100%; }
+.cmd code { flex: 1; min-width: 0; padding: .85rem 1rem; overflow-wrap: anywhere; }
+.cmd button { flex: none; min-width: 6.5rem; border: 0; border-radius: 0 .5rem .5rem 0; background: var(--marker); color: var(--ink); font: 600 1rem var(--sans); cursor: pointer; }
+.cmd button:hover { background: #fff0a0; }
+.hero .cmd { margin-top: 1.5rem; }
+.hero .cmd code { font-size: .85rem; }
+
+.sheet { margin-top: -13rem; background: #fff; border: 1px solid var(--line); border-radius: .75rem; box-shadow: 0 1.5rem 3.5rem -1.5rem #122b7a66; overflow: hidden; }
+.bar { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; align-items: center; padding: .9rem 1.5rem; border-bottom: 1px solid var(--line); }
+.switch { display: flex; background: var(--mist); border-radius: .5rem; padding: .2rem; }
+.switch button { border: 0; background: none; color: var(--ink); font: 500 .95rem var(--sans); padding: .5rem .95rem; border-radius: .35rem; cursor: pointer; }
+.switch [aria-pressed=true] { background: var(--ink); color: #fff; }
+.case { display: grid; grid-template-columns: 1.45fr 1fr; }
+.case + .case { border-top: 1px solid var(--line); }
+.code { padding: 1.35rem 1.5rem; background: #f7f9ff; min-width: 0; }
+.file { font-size: .95rem; color: var(--muted); margin-bottom: .6rem; }
+.code ol { list-style: none; margin: 0; padding: 0; counter-reset: l; font: .92rem/1.85 var(--mono); }
+.code li { counter-increment: l; display: grid; grid-template-columns: 2.2rem 1fr; }
+.code li::before { content: counter(l); color: var(--muted); }
+.code li span, .code li mark { white-space: pre-wrap; word-break: break-all; min-width: 0; }
+.code mark { background: var(--marker); color: var(--ink); justify-self: start; padding-inline: .3rem; margin-inline: -.3rem; }
+.note { padding: 1.35rem 1.5rem; border-left: 5px solid var(--marker); }
+.note h3 { margin-bottom: .35rem; }
+.note p { font-size: 1rem; line-height: 1.5; }
+.note .law { margin-top: .6rem; color: var(--muted); }
+.risk { font-weight: 700; color: var(--high); }
+.risk.mid { color: #7a4b00; }
+.ok .note { border-left-color: var(--line); }
+[hidden] { display: none !important; }
+
+section { padding-top: clamp(4rem, 9vw, 7rem); }
+.lead { max-width: 42rem; margin-top: .9rem; color: var(--muted); }
+.scroll { overflow-x: auto; margin-top: 2rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: .95rem 1.5rem .95rem 0; border-bottom: 1px solid var(--line); }
+thead th { border-bottom: 2px solid var(--ink); }
+tbody th { font-weight: 700; }
+td.num, th.num { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.after { margin-top: 1.25rem; max-width: 46rem; color: var(--muted); }
+
+.uses { display: grid; gap: 0; margin-top: 2rem; }
+.use { display: grid; grid-template-columns: 1fr 1.45fr; gap: 1rem 4rem; padding-block: 2rem; border-top: 1px solid var(--line); }
+.use > * { min-width: 0; }
+.use p { margin-top: .5rem; color: var(--muted); }
+.use .cmd code { font-size: .95rem; }
+.use .more { margin-top: .85rem; }
+
+.limits { background: var(--mist); margin-top: clamp(4rem, 9vw, 7rem); padding-block: clamp(3rem, 6vw, 5rem); }
+.limits .wrap { display: grid; grid-template-columns: 1fr 1.45fr; gap: 1.5rem 4rem; }
+.limits ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; }
+.limits strong { display: block; }
+footer { background: var(--blue-deep); color: #fff; padding-block: 2.25rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; }
+footer span { margin-right: auto; }
+footer a { color: #fff; }
+
+@media (max-width: 50rem) {
+  .hero, .case, .use, .limits .wrap { grid-template-columns: minmax(0, 1fr); }
+  .brand { width: 100%; }
+  .code, .note { padding: 1.1rem 1.1rem; }
+  .code ol { font-size: .8rem; }
+  .code li { grid-template-columns: 1.6rem 1fr; }
+  .bar { padding: .9rem 1.1rem; }
+  .note { border-left: 0; border-top: 5px solid var(--marker); }
+  .ok .note { border-top-color: var(--line); }
+}
+@media (max-width: 40rem) {
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  table, tbody, tr, th, td { display: block; }
+  tr { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  tbody th, td, td.num { padding: 0; border: 0; text-align: left; }
+  td.num::before { content: "Üst sınır: "; color: var(--muted); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header class="top">
+  <nav class="nav wrap" aria-label="Ana menü">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="32" height="32">tr-app-hukuk</a>
+    <a href="#kapsam">Kapsam</a>
+    <a href="#kullanim">Kullanım</a>
+    <a href="#sinirlar">Sınırlar</a>
+    <a href="https://github.com/AtaCanYmc/tr-app-hukuk">GitHub</a>
+  </nav>
+  <div class="hero wrap">
+    <h1>Kodunuzdaki hukuki riski satır satır görün</h1>
+    <div>
+      <p>Uygulamanız Türkiye'de yayına çıkmadan önce KVKK, tüketici, e-ticaret, telif ve internet mevzuatına takılabilecek yerleri bulun. Ücretsiz ve açık kaynak.</p>
+      <div class="cmd"><code>npx skills add AtaCanYmc/tr-app-hukuk</code><button type="button" data-copy>Kopyala</button></div>
+    </div>
+  </div>
+</header>
+
+<main id="icerik">
+  <div class="wrap">
+    <div class="sheet" id="ornek">
+      <div class="bar">
+        <p id="sonuc" role="status">3 dosyada 3 bulgu: 2 yüksek, 1 orta risk</p>
+        <div class="switch" role="group" aria-label="Örnek kod" hidden>
+          <button type="button" data-view="bad" aria-pressed="true">Bulgulu kod</button>
+          <button type="button" data-view="ok" aria-pressed="false">Düzeltilmiş kod</button>
+        </div>
+      </div>
+
+      <div data-state="bad">
+        <article class="case">
+          <div class="code"><p class="file">src/db.ts</p><ol><li><span>export const db = createClient(</span></li><li><span>  process.env.NEXT_PUBLIC_SUPABASE_URL,</span></li><li><mark>  process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY,</mark></li><li><span>);</span></li></ol></div>
+          <div class="note"><h3>Yetkili anahtar tarayıcıya sızıyor</h3><p>Bu anahtar RLS kurallarını aşar. Yalnızca sunucuda tutulmalı.</p><p class="law"><span class="risk">Yüksek risk.</span> KVKK m.12, üst sınır 17.092.242 TL</p></div>
+        </article>
+        <article class="case">
+          <div class="code"><p class="file">src/layout.tsx</p><ol><li><span>&lt;link</span></li><li><span>  rel="stylesheet"</span></li><li><mark>  href="https://fonts.googleapis.com/css2?family=Inter"</mark></li><li><span>/&gt;</span></li></ol></div>
+          <div class="note"><h3>Ziyaretçinin IP adresi yurt dışına gidiyor</h3><p>Yazı tipini kendi sunucunuzdan yayımlayın.</p><p class="law"><span class="risk mid">Orta risk.</span> KVKK m.9, üst sınır 17.092.242 TL</p></div>
+        </article>
+        <article class="case">
+          <div class="code"><p class="file">src/signup.tsx</p><ol><li><span>&lt;label&gt;</span></li><li><span>  &lt;input type="checkbox" required /&gt;</span></li><li><mark>  Aydınlatma metnini okudum, açık rıza veriyorum</mark></li><li><span>&lt;/label&gt;</span></li></ol></div>
+          <div class="note"><h3>Aydınlatma ve açık rıza tek kutuda</h3><p>Aydınlatma bilgilendirmedir, onaylatılmaz. Rıza için ayrı ve boş bir kutu gerekir.</p><p class="law"><span class="risk">Yüksek risk.</span> KVKK m.5 ve m.10, üst sınır 1.709.200 TL</p></div>
+        </article>
+      </div>
+
+      <div data-state="ok" class="ok" hidden>
+        <article class="case">
+          <div class="code"><p class="file">src/db.ts</p><ol><li><span>export const db = createClient(</span></li><li><span>  process.env.NEXT_PUBLIC_SUPABASE_URL,</span></li><li><span>  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,</span></li><li><span>);</span></li></ol></div>
+          <div class="note"><h3>İstemcide yayımlanabilir anahtar</h3><p>Erişimi tablolardaki RLS kuralları belirler. Açıkta kalan eski anahtarı iptal etmeyi unutmayın.</p></div>
+        </article>
+        <article class="case">
+          <div class="code"><p class="file">src/layout.tsx</p><ol><li><span>import { Inter } from 'next/font/google';</span></li><li><span> </span></li><li><span>const inter = Inter({ subsets: ['latin-ext'] });</span></li></ol></div>
+          <div class="note"><h3>Yazı tipi kendi sunucunuzda</h3><p>Next.js dosyayı derleme sırasında indirir. Ziyaretçinin tarayıcısı Google'a bağlanmaz.</p></div>
+        </article>
+        <article class="case">
+          <div class="code"><p class="file">src/signup.tsx</p><ol><li><span>&lt;a href="/aydinlatma-metni"&gt;Aydınlatma metni&lt;/a&gt;</span></li><li><span>&lt;label&gt;</span></li><li><span>  &lt;input type="checkbox" name="acikRiza" /&gt;</span></li><li><span>  Kampanya iletileri için açık rıza veriyorum</span></li><li><span>&lt;/label&gt;</span></li></ol></div>
+          <div class="note"><h3>Bilgilendirme ve rıza ayrı</h3><p>Metin bağlantıyla sunulur. Rıza kutusu boş gelir ve kayıt için zorunlu değildir.</p></div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <section id="kapsam">
+    <div class="wrap">
+      <h2>Yedi başlıkta inceleme</h2>
+      <p class="lead">Asistan yeteneği başlıkların tümünü inceler. Komut satırı ve GitHub Action ise sekiz statik kuralla bunların bir bölümünü tarar.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Başlık</th><th scope="col">Dayanak</th><th scope="col">Ne aranır?</th><th scope="col" class="num">Üst sınır, 2026</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ödeme ve abonelik</th><td>6502 sayılı Kanun</td><td>Ön bilgilendirme, mesafeli satış sözleşmesi, otomatik yenileme, cayma hakkı</td><td class="num">10.837.065 TL</td></tr>
+            <tr><th scope="row">Ticari ileti</th><td>6563 sayılı Kanun, İYS</td><td>E-posta ve SMS onayı, ret hakkı, gönderici kimliği</td><td class="num">42.930 TL</td></tr>
+            <tr><th scope="row">Telif</th><td>5846 sayılı Kanun</td><td>Kullanıcı yüklemeleri için uyar-kaldır yolu</td><td class="num">365.000 TL</td></tr>
+            <tr><th scope="row">Yer sağlayıcı</th><td>5651 sayılı Kanun</td><td>Tanıtıcı bilgiler, şikâyet kanalı, trafik kaydı</td><td class="num">1.000.000 TL</td></tr>
+            <tr><th scope="row">Aydınlatma ve rıza</th><td>KVKK m.5, m.10</td><td>Formlarda aydınlatma bağlantısı, ayrı ve boş rıza kutusu</td><td class="num">1.709.200 TL</td></tr>
+            <tr><th scope="row">Yurt dışı aktarım</th><td>KVKK m.9</td><td>Google Fonts, CDN, analitik ve telemetri istekleri</td><td class="num">17.092.242 TL</td></tr>
+            <tr><th scope="row">Veri güvenliği</th><td>KVKK m.12</td><td>Supabase RLS, sızan anahtarlar, ihlal bildirimi hazırlığı</td><td class="num">17.092.242 TL</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="after">Tutarlar yüzde 25,49 yeniden değerleme oranını esas alır. İhlal türüne göre ayrıntı <a href="https://github.com/AtaCanYmc/tr-app-hukuk/blob/main/skills/tr-app-hukuk/references/ceza-limitleri-2026.md">ceza sınırları belgesinde</a>.</p>
+    </div>
+  </section>
+
+  <section id="kullanim">
+    <div class="wrap">
+      <h2>Çalıştığınız yerde kullanın</h2>
+      <div class="uses">
+        <div class="use">
+          <div><h3>Yapay zeka asistanında</h3><p>Yayın öncesi kapsamlı inceleme için. Claude Code, Cursor, Antigravity, Gemini, Copilot ve Windsurf ile kullanılır.</p></div>
+          <div><div class="cmd"><code>Projemi hukuki olarak tara</code><button type="button" data-copy>Kopyala</button></div><p class="more">Yeteneği kurduktan sonra asistanınıza bunu yazın. <a href="https://github.com/AtaCanYmc/tr-app-hukuk/blob/main/docs/kurulum.md">Kurulum kılavuzu</a></p></div>
+        </div>
+        <div class="use">
+          <div><h3>Komut satırında</h3><p>Hızlı yerel kontrol için. Kodunuz makinenizde kalır.</p></div>
+          <div><div class="cmd"><code>npx github:AtaCanYmc/tr-app-hukuk --check</code><button type="button" data-copy>Kopyala</button></div><p class="more">Bulgu varsa 1 koduyla çıkar. <a href="https://github.com/AtaCanYmc/tr-app-hukuk/blob/main/docs/cli.md">Seçenekler ve kurallar</a></p></div>
+        </div>
+        <div class="use">
+          <div><h3>Pull request'lerde</h3><p>Her değişiklikte otomatik rapor için. API anahtarı gerekmez.</p></div>
+          <div><div class="cmd"><code>- uses: AtaCanYmc/tr-app-hukuk@v1</code><button type="button" data-copy>Kopyala</button></div><p class="more">Bu adımı iş akışınıza ekleyin. <a href="https://github.com/AtaCanYmc/tr-app-hukuk/blob/main/docs/github-action.md">İzinler ve tam örnek</a></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="limits" id="sinirlar">
+    <div class="wrap">
+      <h2>Raporu nasıl okumalısınız?</h2>
+      <ul>
+        <li><strong>Hukuki danışmanlık yerine geçmez.</strong> Temiz bir rapor, uygulamanızın mevzuata uygun olduğunu göstermez.</li>
+        <li><strong>Asistan yanılabilir.</strong> Ceza tutarlarını ve karar numaralarını kullanmadan önce resmî kaynaktan teyit edin.</li>
+        <li><strong>Statik tarama kalıp arar.</strong> Swift, Kotlin, Dart, Vue ve SQL dosyalarını okumaz.</li>
+        <li><strong>Kodunuzun nereye gittiği yönteme bağlıdır.</strong> Asistan, kodu kendi model sağlayıcısına iletir. GitHub Action yalnızca LLM anahtarı verirseniz bulguları sağlayıcıya gönderir.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Bu sayfa çerez, analitik veya harici yazı tipi kullanmaz.</span>
+    <a href="https://github.com/AtaCanYmc/tr-app-hukuk/issues">Sorun bildir</a>
+    <a href="https://github.com/AtaCanYmc/tr-app-hukuk/blob/main/CONTRIBUTING.md">Katkı</a>
+    <a href="https://github.com/AtaCanYmc/tr-app-hukuk/blob/main/LICENSE">MIT Lisansı</a>
+  </div>
+</footer>
+
+<script>
+const views = document.querySelectorAll('[data-view]');
+document.querySelector('.switch').hidden = false;
+views.forEach((button) => button.addEventListener('click', () => {
+  const view = button.dataset.view;
+  views.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+  document.querySelectorAll('[data-state]').forEach((el) => { el.hidden = el.dataset.state !== view; });
+  document.getElementById('sonuc').textContent = view === 'bad'
+    ? '3 dosyada 3 bulgu: 2 yüksek, 1 orta risk'
+    : '3 dosyada bulgu yok';
+}));
+document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+  const code = button.previousElementSibling;
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    button.textContent = 'Kopyalandı';
+  } catch {
+    getSelection().selectAllChildren(code);
+    button.textContent = 'Seçildi';
+  }
+  setTimeout(() => { button.textContent = 'Kopyala'; }, 2000);
+}));
+</script>
+</body>
+</html>

@@ -96,3 +96,17 @@ print("Tüm doküman bağlantıları geçerli.")
 3. PR başlığının ve commit mesajlarının Conventional Commits formatında olduğunu teyit edin.
 4. PR açıklamasında değişikliğin hangi kanun maddesi, ceza tutarı veya yetenek dosyasıyla ilişkili olduğunu belirtin.
 5. GitHub Actions CI iş akışının tüm adımlarının yeşil olarak tamamlandığını kontrol edin.
+
+---
+
+## Otomatik Birleştirme
+
+CI iş akışındaki `automerge` işi, tüm testler ve doğrulamalar geçtikten sonra şu PR'ları birleştirir:
+
+| PR | Koşul |
+| :--- | :--- |
+| Dependabot minor ve patch güncellemeleri | Kendiliğinden |
+| Dependabot major güncellemeleri | `automerge` etiketi |
+| Bu depodaki dallardan açılan diğer PR'lar, sürüm PR'ı dahil | `automerge` etiketi |
+
+Fork'tan gelen ve taslak durumundaki PR'lar otomatik birleştirilmez. Etiketi yalnızca depoda yetkisi olanlar ekleyebilir. Vazgeçmek için birleştirme başlamadan PR'ı taslağa çevirin ve çalışan CI işini iptal edin.
